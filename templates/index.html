@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wirasat | Islamic Inheritance Planner & Wealth Manager</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            -webkit-backdrop-filter: blur(12px);
+            /* Fixed Safari Compatibility */
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.8);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-emerald-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-500 text-slate-900 p-2 rounded-lg font-bold">
+                    <i class="fa-solid fa-scale-balanced text-xl"></i>
+                </div>
+                <span class="text-2xl font-bold tracking-wide">WIRASAT</span>
+            </div>
+            <div class="flex items-center space-x-4 text-sm font-medium">
+                <span class="bg-emerald-800 text-emerald-200 px-3 py-1 rounded-full text-xs">Islamic Jurisprudence
+                    Engine</span>
+                <span class="bg-emerald-800 text-emerald-200 px-3 py-1 rounded-full text-xs">MFLO 1961 Compliant</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-6 py-8 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+        <!-- LEFT COLUMN: Input Control Panel (Span 7) -->
+        <div class="lg:col-span-7 space-y-6">
+
+            <!-- 1. Fiqh & State Law Configurations -->
+            <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
+                <h2 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+                    <i class="fa-solid fa-gavel text-emerald-600"></i> Legal & School of Thought Setup
+                </h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="fiqhSelect"
+                            class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">School of
+                            Thought (Fiqh)</label>
+                        <select id="fiqhSelect" title="School of Thought (Fiqh)" aria-label="School of Thought (Fiqh)"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <option value="Hanafi" selected>Hanafi (Sunni)</option>
+                            <option value="Jafari">Jafari (Shia)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mfloSelect"
+                            class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Pakistan
+                            MFLO 1961 Toggle</label>
+                        <select id="mfloSelect" title="Pakistan MFLO 1961 Toggle" aria-label="Pakistan MFLO 1961 Toggle"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <option value="true" selected>ON (Orphaned Grandchildren Active)</option>
+                            <option value="false">OFF (Pure Fiqh Rules)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Estate Assets Valuation Form -->
+            <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
+                <h2 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+                    <i class="fa-solid fa-coins text-amber-500"></i> Gross Assets & Wealth Cataloging
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="cashInput" class="block text-xs font-semibold text-slate-500 mb-1">Cash
+                            (PKR)</label>
+                        <input type="number" id="cashInput" title="Cash Amount in PKR" aria-label="Cash Amount in PKR"
+                            placeholder="e.g. 5000000" value="5000000"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="goldInput" class="block text-xs font-semibold text-slate-500 mb-1">Gold
+                            (Tolas)</label>
+                        <input type="number" id="goldInput" title="Gold Weight in Tolas"
+                            aria-label="Gold Weight in Tolas" placeholder="e.g. 10" value="10"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="landInput" class="block text-xs font-semibold text-slate-500 mb-1">Land
+                            (Marlas)</label>
+                        <input type="number" id="landInput" title="Land Size in Marlas" aria-label="Land Size in Marlas"
+                            placeholder="e.g. 5" value="5"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Pre-Inheritance Liabilities & Deductions -->
+            <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
+                <h2 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar text-rose-500"></i> Liabilities & Wasiyyah (Will)
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                        <label for="funeralInput" class="block text-xs font-semibold text-slate-500 mb-1">Funeral
+                            (PKR)</label>
+                        <input type="number" id="funeralInput" title="Funeral Costs in PKR"
+                            aria-label="Funeral Costs in PKR" placeholder="e.g. 150000" value="150000"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="debtsInput" class="block text-xs font-semibold text-slate-500 mb-1">Debts
+                            (PKR)</label>
+                        <input type="number" id="debtsInput" title="Debts in PKR" aria-label="Debts in PKR"
+                            placeholder="e.g. 350000" value="350000"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="zakatInput" class="block text-xs font-semibold text-slate-500 mb-1">Zakat
+                            (PKR)</label>
+                        <input type="number" id="zakatInput" title="Unpaid Zakat in PKR"
+                            aria-label="Unpaid Zakat in PKR" placeholder="e.g. 100000" value="100000"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="wasiyyahInput" class="block text-xs font-semibold text-slate-500 mb-1">Wasiyyah
+                            (PKR)</label>
+                        <input type="number" id="wasiyyahInput" title="Requested Wasiyyah Amount in PKR"
+                            aria-label="Requested Wasiyyah Amount in PKR" placeholder="e.g. 500000" value="500000"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Family Structure Input -->
+            <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
+                <h2 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+                    <i class="fa-solid fa-users text-indigo-600"></i> Primary Family Members Layout
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                        <label for="wifeCount" class="block text-xs font-semibold text-slate-500 mb-1">Wife
+                            Count</label>
+                        <input type="number" id="wifeCount" title="Number of Wives" aria-label="Number of Wives"
+                            placeholder="0-4" value="1" min="0" max="4"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="husbandCount" class="block text-xs font-semibold text-slate-500 mb-1">Husband
+                            Count</label>
+                        <input type="number" id="husbandCount" title="Number of Husbands"
+                            aria-label="Number of Husbands" placeholder="0-1" value="0" min="0" max="1"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="daughterCount" class="block text-xs font-semibold text-slate-500 mb-1">Daughter
+                            Count</label>
+                        <input type="number" id="daughterCount" title="Number of Daughters"
+                            aria-label="Number of Daughters" placeholder="0+" value="2" min="0"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="motherCount" class="block text-xs font-semibold text-slate-500 mb-1">Mother
+                            Count</label>
+                        <input type="number" id="motherCount" title="Number of Mothers" aria-label="Number of Mothers"
+                            placeholder="0-1" value="1" min="0" max="1"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <button onclick="calculateInheritance()"
+                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-lg transition duration-200 flex justify-center items-center gap-2 text-base">
+                <i class="fa-solid fa-calculator"></i> Execute Valuation & Inheritance Analysis
+            </button>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Interactive Charts & Results Visualization (Span 5) -->
+        <div class="lg:col-span-5 space-y-6">
+
+            <!-- Summary Card -->
+            <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Net Estate Financial Breakdown
+                </h3>
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-600">Gross Valued Assets:</span>
+                        <span id="displayGross" class="font-bold text-slate-900">PKR 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm text-rose-600">
+                        <span>Total Liabilities Deducted:</span>
+                        <span id="displayLiabilities" class="font-bold">- PKR 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm text-amber-600">
+                        <span>Applied Wasiyyah (Cap 1/3):</span>
+                        <span id="displayWasiyyah" class="font-bold">- PKR 0.00</span>
+                    </div>
+                    <div
+                        class="border-t pt-2 flex justify-between items-center text-base font-extrabold text-emerald-700">
+                        <span>Net Distributable Estate:</span>
+                        <span id="displayNet" class="text-lg">PKR 0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Chart Visualization -->
+            <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4 text-center">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Graphical Share Allocation</h3>
+                <div class="w-full max-w-[280px] mx-auto my-4">
+                    <canvas id="sharesChart" aria-label="Inheritance Share Visualization Chart" role="img"></canvas>
+                </div>
+            </div>
+
+            <!-- Heir Shares List -->
+            <div class="glass-card p-6 rounded-2xl shadow-sm space-y-3">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">Detailed Heir Share
+                    Distribution</h3>
+                <div id="heirsList" class="space-y-2 text-sm">
+                    <p class="text-slate-400 italic text-center py-4">Click "Execute Valuation" to render share
+                        allocations...</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs border-t border-slate-800">
+        Wirasat Engine v1.0 | Shariah Compliant Automated Ecosystem
+    </footer>
+
+    <!-- JavaScript REST Integration & Chart Logic -->
+    <script>
+        let chartInstance = null;
+
+        async function calculateInheritance() {
+            // 1. Dynamic Asset Inputs Pull Karein
+            const cashValue = parseFloat(document.getElementById('cashInput').value) || 0;
+            const goldValue = parseFloat(document.getElementById('goldInput').value) || 0;
+            const landValue = parseFloat(document.getElementById('landInput').value) || 0;
+
+            const assetsPayload = [];
+
+            if (cashValue > 0) {
+                assetsPayload.push({ type: "cash_pkr", amount: cashValue });
+            }
+            if (goldValue > 0) {
+                assetsPayload.push({ type: "gold", amount: goldValue });
+            }
+            if (landValue > 0) {
+                assetsPayload.push({ type: "land", amount: landValue });
+            }
+
+            // 2. Dynamic Family Structure Inputs Pull Karein
+            const heirsPayload = {
+                wife: parseInt(document.getElementById('wifeCount').value) || 0,
+                husband: parseInt(document.getElementById('husbandCount').value) || 0,
+                daughter: parseInt(document.getElementById('daughterCount').value) || 0,
+                mother: parseInt(document.getElementById('motherCount').value) || 0
+            };
+
+            // 3. Complete Payload Pack Karein
+            const payload = {
+                assets: assetsPayload,
+                funeral_costs: parseFloat(document.getElementById('funeralInput').value) || 0,
+                debts: parseFloat(document.getElementById('debtsInput').value) || 0,
+                unpaid_zakat: parseFloat(document.getElementById('zakatInput').value) || 0,
+                wasiyyah_amount: parseFloat(document.getElementById('wasiyyahInput').value) || 0,
+                heirs: heirsPayload,
+                fiqh: document.getElementById('fiqhSelect').value,
+                is_mflo_applied: document.getElementById('mfloSelect').value === "true"
+            };
+
+            try {
+                // Send REST Request to Flask Backend API
+                const response = await fetch('/api/calculate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update Text Summaries Onscreen
+                    document.getElementById('displayGross').innerText = `PKR ${data.valuation_summary.gross_estate_pkr.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+                    document.getElementById('displayLiabilities').innerText = `- PKR ${data.financial_deductions.total_liabilities.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+                    document.getElementById('displayWasiyyah').innerText = `- PKR ${data.wasiyyah_deductions.actual_wasiyyah_applied.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+                    document.getElementById('displayNet').innerText = `PKR ${data.wasiyyah_deductions.final_estate_for_distribution.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+
+                    // Update Heirs List & Prepare Dynamic Chart Data
+                    const heirsContainer = document.getElementById('heirsList');
+                    heirsContainer.innerHTML = '';
+
+                    const chartLabels = [];
+                    const chartValues = [];
+
+                    for (const [heirName, heirData] of Object.entries(data.final_shares_distribution)) {
+                        chartLabels.push(`${heirName} (${heirData.fraction})`);
+                        chartValues.push(heirData.pkr_value);
+
+                        const itemHTML = `
+                    <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <div>
+                            <span class="font-bold text-slate-800">${heirName}</span>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md ml-2 font-semibold">${heirData.fraction}</span>
+                        </div>
+                        <span class="font-bold text-emerald-700">PKR ${heirData.pkr_value.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    </div>
+                `;
+                        heirsContainer.innerHTML += itemHTML;
+                    }
+
+                    // Redraw Chart.js Pie Chart Dynamically
+                    renderChart(chartLabels, chartValues);
+                } else {
+                    alert('Calculation Error: ' + (data.error || data.message));
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert('Server Error connecting to Python Backend API.');
+            }
+        }
+
+        function renderChart(labels, values) {
+            const ctx = document.getElementById('sharesChart').getContext('2d');
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: ['#059669', '#0284c7', '#d97706', '#7c3aed', '#e11d48'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        // Auto calculate on load
+        window.onload = calculateInheritance;
+    </script>
+</body>
+
+</html>
