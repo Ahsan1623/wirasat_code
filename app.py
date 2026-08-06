@@ -1,7 +1,11 @@
 import os
+import re
+import random
+import string
 from flask import Flask, request, jsonify, session, render_template
 from flask_bcrypt import Bcrypt
 from flask_cors import CORS
+from flask_mail import Mail, Message
 from database.models import db, User, InheritancePlan, Heir, AssetDetail
 from core.deductions import DeductionsEngine
 from core.valuation import (
@@ -25,9 +29,24 @@ db_path = os.path.abspath(os.path.join(os.path.dirname(__file__), 'wirasat.db'))
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-db.init_app(app)
+# SMTP Mail Setup
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = os.environ.get('MAIL_USERNAME', 'your_email@gmail.com')
+app.config['MAIL_PASSWORD'] = os.environ.get('MAIL_PASSWORD', 'your_gmail_app_password')
+
+# --- EXTENSIONS BINDING ---
+db.init_app(app)  # Binds SQLAlchemy instance properly to app config
 bcrypt = Bcrypt(app)
-CORS(app)
+cors = CORS(app)
+mail = Mail(app)
+
+reset_tokens = {}
+
+EMAIL_REGEX = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+CNIC_REGEX = r'^\d{5}[-\u2013\u2014]?\d{7}[-\u2013\u2014]?\d{1}$'
+PASSWORD_REGEX = r'^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$'
 
 
 def process_total_asset_valuation(assets_list):
@@ -77,29 +96,63 @@ def process_total_asset_valuation(assets_list):
     return total_pkr, breakdown
 
 
+# --- HTML PAGE ROUTES ---
 @app.route('/')
 def home():
     return render_template('index.html')
 
+@app.route('/login')
+def login_page():
+    return render_template('login.html')
 
+@app.route('/register')
+def register_page():
+    return render_template('register.html')
+
+@app.route('/forgot-password')
+def forgot_password_page():
+    return render_template('forgot_password.html')
+
+
+# --- AUTHENTICATION APIS ---
 @app.route('/api/auth/register', methods=['POST'])
 def register():
-    data = request.get_json()
-    if not data or not data.get('full_name') or not data.get('email') or not data.get('password'):
-        return jsonify({"success": False, "message": "Missing required fields"}), 400
-    email = data['email'].strip().lower()
+    data = request.get_json() or {}
+    full_name = data.get('full_name', '').strip()
+    email = data.get('email', '').strip().lower()
+    cnic = data.get('cnic', '').strip()
+    password = data.get('password', '')
+
+    if not full_name or not email or not password or not cnic:
+        return jsonify({"success": False, "message": "All fields are required!"}), 400
+
+    if not re.match(EMAIL_REGEX, email):
+        return jsonify({"success": False, "message": "Invalid email address format."}), 400
+
+    if not re.match(CNIC_REGEX, cnic):
+        return jsonify({"success": False, "message": "CNIC must be 13 digits (e.g. 34101-3711484-0)."}), 400
+
+    # Clean Password Validation Check
+    if len(password) < 8 or not re.search(r'[A-Z]', password) or not re.search(r'\d', password) or not re.search(r'[^a-zA-Z0-9]', password):
+        return jsonify({
+            "success": False, 
+            "message": "Password must be at least 8 characters, contain 1 uppercase letter, 1 number, and 1 special character."
+        }), 400
+
     if User.query.filter_by(email=email).first():
-        return jsonify({"success": False, "message": "Email already registered"}), 409
-    hashed_password = bcrypt.generate_password_hash(data['password']).decode('utf-8')
-    new_user = User(full_name=data['full_name'].strip(), email=email, password_hash=hashed_password)
+        return jsonify({"success": False, "message": "Email is already registered."}), 409
+
+    hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+    new_user = User(full_name=full_name, email=email, password_hash=hashed_password)
     db.session.add(new_user)
     db.session.commit()
+
     return jsonify({"success": True, "message": "User registered successfully!"}), 201
 
 
 @app.route('/api/auth/login', methods=['POST'])
 def login():
-    data = request.get_json()
+    data = request.get_json() or {}
     if not data or not data.get('email') or not data.get('password'):
         return jsonify({"success": False, "message": "Email and password are required"}), 400
     email = data['email'].strip().lower()
@@ -115,9 +168,42 @@ def login():
     return jsonify({"success": False, "message": "Invalid email or password"}), 401
 
 
+@app.route('/api/auth/forgot-password', methods=['POST'])
+def forgot_password():
+    data = request.get_json() or {}
+    email = data.get('email', '').strip().lower()
+
+    if not email:
+        return jsonify({"success": False, "message": "Email is required."}), 400
+
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        return jsonify({"success": False, "message": "No account found with this email."}), 404
+
+    reset_code = ''.join(random.choices(string.digits, k=6))
+    reset_tokens[email] = reset_code
+
+    try:
+        msg = Message(
+            subject="Wirasat Account - Password Reset Code",
+            sender=app.config['MAIL_USERNAME'],
+            recipients=[email]
+        )
+        msg.body = f"Hello {user.full_name},\n\nYour security code to reset your Wirasat password is: {reset_code}\n\nIf you did not request this, please ignore this email."
+        mail.send(msg)
+        return jsonify({"success": True, "message": f"A reset code has been sent to {email}."}), 200
+    except Exception as e:
+        return jsonify({
+            "success": True, 
+            "message": f"Reset code generated! (Dev Code: {reset_code})",
+            "dev_code": reset_code
+        }), 200
+
+
+# --- CALCULATION ENGINE API ---
 @app.route('/api/calculate', methods=['POST'])
 def calculate_inheritance():
-    data = request.get_json()
+    data = request.get_json() or {}
     if not data:
         return jsonify({"success": False, "message": "No input payload provided"}), 400
     try:

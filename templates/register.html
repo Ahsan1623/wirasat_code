@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Wirasat Ecosystem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+        }
+
+        .glass-box {
+            background: rgba(255, 255, 255, 0.95);
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 py-8">
+
+    <div class="glass-box w-full max-w-lg p-8 rounded-3xl shadow-2xl space-y-5">
+
+        <!-- Logo Branding -->
+        <div class="text-center space-y-1">
+            <a href="/" class="inline-flex items-center space-x-3">
+                <div class="bg-amber-500 text-slate-950 p-2.5 rounded-2xl shadow-lg font-bold">
+                    <i class="fa-solid fa-scale-balanced text-xl"></i>
+                </div>
+                <span class="text-2xl font-extrabold text-emerald-950 tracking-wider">WIRASAT</span>
+            </a>
+            <p class="text-slate-500 text-[10px] font-semibold uppercase tracking-widest">Account Registration Portal
+            </p>
+        </div>
+
+        <!-- Alert Notification Box -->
+        <div id="errorAlert"
+            class="hidden p-3 rounded-xl text-xs font-semibold bg-rose-100 border border-rose-300 text-rose-800 space-y-1">
+        </div>
+
+        <!-- Form Inputs -->
+        <div class="space-y-3.5 text-left">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Full Name
+                    (Legal)</label>
+                <input type="text" id="regName" placeholder="e.g. Muhammad Ali Khan"
+                    class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Email
+                        Address</label>
+                    <input type="email" id="regEmail" placeholder="name@domain.com"
+                        class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">CNIC (13
+                        Digits)</label>
+                    <input type="text" id="regCnic" placeholder="34101-3711484-0"
+                        class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Password</label>
+                <div class="relative">
+                    <input type="password" id="regPassword" placeholder="Min 8 chars (1 uppercase, 1 symbol, 1 number)"
+                        class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-4 pr-11 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="button" onclick="togglePassword('regPassword', 'eyeIcon')"
+                        title="Toggle password visibility" aria-label="Toggle password visibility"
+                        class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600">
+                        <i id="eyeIcon" class="fa-solid fa-eye text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="handleValidatedRegister()"
+                class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow-lg transition duration-200 flex justify-center items-center gap-2 text-sm mt-2">
+                <i class="fa-solid fa-user-plus"></i> Complete Registration
+            </button>
+        </div>
+
+        <div class="text-center pt-1">
+            <p class="text-xs text-slate-600">Already registered? <a href="/login"
+                    class="text-emerald-700 font-bold hover:underline">Sign In</a></p>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(fieldId, iconId) {
+            const pwd = document.getElementById(fieldId);
+            const icon = document.getElementById(iconId);
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwd.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function showError(msg) {
+            const alertBox = document.getElementById('errorAlert');
+            alertBox.innerText = msg;
+            alertBox.classList.remove('hidden');
+        }
+
+        async function handleValidatedRegister() {
+            const fullName = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const cnic = document.getElementById('regCnic').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            document.getElementById('errorAlert').classList.add('hidden');
+
+            // Updated Flexible Patterns
+            const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            // Allows both standard hyphen '-' and en-dash '–'
+            const cnicPattern = /^\d{5}[-\u2013\u2014]?\d{7}[-\u2013\u2014]?\d{1}$/;
+            // Broad Special Character Support (includes #, @, $, %, !, etc.)
+            const pwdPattern = /^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9])[A-Za-z\d^a-zA-Z0-9]{8,}$/;
+
+            if (!fullName || !email || !cnic || !password) {
+                showError("Please fill in all mandatory fields.");
+                return;
+            }
+
+            if (!emailPattern.test(email)) {
+                showError("Please enter a valid email address (e.g. user@domain.com).");
+                return;
+            }
+
+            if (!cnicPattern.test(cnic)) {
+                showError("CNIC must contain 13 numbers (e.g. 34101-3711488-9).");
+                return;
+            }
+
+            if (password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^a-zA-Z0-9]/.test(password)) {
+                showError("Password must be at least 8 characters long, contain at least 1 Uppercase letter, 1 Number, and 1 Special symbol (@, #, $, etc.).");
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name: fullName, email: email, cnic: cnic, password: password })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    alert("Account successfully registered! Please login.");
+                    window.location.href = '/login';
+                } else {
+                    showError(data.message);
+                }
+            } catch (err) {
+                console.error(err);
+                showError("Server connection error.");
+            }
+        }
+    </script>
+</body>
+
+</html>

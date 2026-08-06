@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Wirasat Inheritance Ecosystem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+        }
+        .glass-box {
+            background: rgba(255, 255, 255, 0.95);
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="glass-box w-full max-w-md p-8 rounded-3xl shadow-2xl space-y-6">
+        
+        <!-- Logo Branding -->
+        <div class="text-center space-y-2">
+            <a href="/" class="inline-flex items-center space-x-3">
+                <div class="bg-emerald-600 text-white p-3 rounded-2xl shadow-lg">
+                    <i class="fa-solid fa-scale-balanced text-2xl"></i>
+                </div>
+                <span class="text-3xl font-extrabold text-emerald-950 tracking-wider">WIRASAT</span>
+            </a>
+            <p class="text-slate-500 text-xs font-semibold uppercase tracking-widest mt-1">Shariah Compliant Wealth Manager</p>
+        </div>
+
+        <div class="border-t border-slate-200/80 pt-4">
+            <h2 class="text-xl font-bold text-slate-800 text-center">Welcome Back</h2>
+            <p class="text-slate-500 text-xs text-center">Sign in to access your saved inheritance portfolios</p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Email Address</label>
+                <div class="relative">
+                    <i class="fa-solid fa-envelope absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="email" id="loginEmail" placeholder="e.g. name@domain.com" class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-11 pr-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between items-center mb-1.5">
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Password</label>
+                    <a href="/forgot-password" class="text-xs text-emerald-700 hover:text-emerald-900 font-bold transition">Forgot Password?</a>
+                </div>
+                <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+                    <input type="password" id="loginPassword" placeholder="••••••••" class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-11 pr-11 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                    <button type="button" onclick="togglePasswordVisibility('loginPassword', 'eyeIcon')" aria-label="Toggle password visibility" class="absolute right-4 top-3.5 text-slate-400 hover:text-slate-600">
+                        <i id="eyeIcon" class="fa-solid fa-eye text-sm" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="handleDedicatedLogin()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-lg transition duration-200 flex justify-center items-center gap-2 text-sm mt-2">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In to Account
+            </button>
+        </div>
+
+        <div class="text-center pt-2">
+            <p class="text-xs text-slate-600">Don't have an account? <a href="/register" class="text-emerald-700 font-bold hover:underline">Create Account</a></p>
+        </div>
+
+    </div>
+
+    <script>
+        function togglePasswordVisibility(fieldId, iconId) {
+            const pwdInput = document.getElementById(fieldId);
+            const icon = document.getElementById(iconId);
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        async function handleDedicatedLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                alert('Please fill in both Email and Password.');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    localStorage.setItem('wirasat_user', JSON.stringify(data.user));
+                    alert(`Welcome back, ${data.user.name}!`);
+                    window.location.href = '/';
+                } else {
+                    alert('Login Failed: ' + data.message);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Server connection error.');
+            }
+        }
+    </script>
+</body>
+</html>
