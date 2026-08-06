@@ -47,6 +47,7 @@
 
         <div class="lg:col-span-7 space-y-6">
 
+            <!-- Fiqh & MFLO Toggle -->
             <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
                 <h2 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
                     <i class="fa-solid fa-gavel text-emerald-600"></i> Legal & School of Thought Setup
@@ -56,8 +57,8 @@
                         <label for="fiqhSelect"
                             class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">School of
                             Thought (Fiqh)</label>
-                        <select id="fiqhSelect" title="School of Thought (Fiqh)" aria-label="School of Thought (Fiqh)"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <select id="fiqhSelect" title="School of Thought"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium">
                             <option value="Hanafi" selected>Hanafi (Sunni)</option>
                             <option value="Jafari">Jafari (Shia)</option>
                         </select>
@@ -66,8 +67,8 @@
                         <label for="mfloSelect"
                             class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Pakistan
                             MFLO 1961 Toggle</label>
-                        <select id="mfloSelect" title="Pakistan MFLO 1961 Toggle" aria-label="Pakistan MFLO 1961 Toggle"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <select id="mfloSelect" title="MFLO Toggle"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium">
                             <option value="true" selected>ON (Orphaned Grandchildren Active)</option>
                             <option value="false">OFF (Pure Fiqh Rules)</option>
                         </select>
@@ -75,6 +76,7 @@
                 </div>
             </div>
 
+            <!-- Wealth Assets Cataloging -->
             <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
                 <h2 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
                     <i class="fa-solid fa-coins text-amber-500"></i> Gross Assets & Wealth Cataloging
@@ -83,67 +85,68 @@
                     <div>
                         <label for="cashInput" class="block text-xs font-semibold text-slate-500 mb-1">Cash
                             (PKR)</label>
-                        <input type="number" id="cashInput" title="Cash Amount in PKR" aria-label="Cash Amount in PKR"
-                            placeholder="e.g. 5000000" value="5000000"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <input type="number" id="cashInput" title="Cash" placeholder="e.g. 50000" value="50000"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-sm">
                     </div>
                     <div>
                         <label for="goldInput" class="block text-xs font-semibold text-slate-500 mb-1">Gold
                             (Tolas)</label>
-                        <input type="number" id="goldInput" title="Gold Weight in Tolas"
-                            aria-label="Gold Weight in Tolas" placeholder="e.g. 10" value="10"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <input type="number" id="goldInput" title="Gold" placeholder="e.g. 10" value="10"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-sm">
                     </div>
                     <div>
                         <label for="landInput" class="block text-xs font-semibold text-slate-500 mb-1">Land
                             (Marlas)</label>
-                        <input type="number" id="landInput" title="Land Size in Marlas" aria-label="Land Size in Marlas"
-                            placeholder="e.g. 5" value="5"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <input type="number" id="landInput" title="Land" placeholder="e.g. 5" value="5"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2 text-sm">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200">
                     <div>
-                        <label for="currencyInput" class="block text-xs font-semibold text-slate-500 mb-1">Foreign Currency (USD/SAR/GBP)</label>
+                        <label for="currencyInput" class="block text-xs font-semibold text-slate-500 mb-1">Foreign
+                            Currency</label>
                         <div class="flex gap-2">
-                            <select id="currencyType" title="Currency Type"
-                                class="w-1/3 bg-slate-100 border border-slate-300 rounded-xl px-2 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <select id="currencyType" title="Currency"
+                                class="w-1/3 bg-slate-100 border border-slate-300 rounded-xl px-2 py-2 text-sm">
                                 <option value="USD">USD</option>
                                 <option value="SAR">SAR</option>
                                 <option value="GBP">GBP</option>
                             </select>
-                            <input type="number" id="currencyInput" placeholder="Amount" value="0"
-                                class="w-2/3 bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <input type="number" id="currencyInput" placeholder="Amount" value="1000"
+                                class="w-2/3 bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                         </div>
                     </div>
                     <div>
-                        <label for="cryptoInput" class="block text-xs font-semibold text-slate-500 mb-1">Crypto (BTC/ETH)</label>
+                        <label for="cryptoInput" class="block text-xs font-semibold text-slate-500 mb-1">Crypto
+                            Assets</label>
                         <div class="flex gap-2">
-                            <select id="cryptoType" title="Crypto Type"
-                                class="w-1/3 bg-slate-100 border border-slate-300 rounded-xl px-2 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <select id="cryptoType" title="Crypto"
+                                class="w-1/3 bg-slate-100 border border-slate-300 rounded-xl px-2 py-2 text-sm">
                                 <option value="BTC">BTC</option>
                                 <option value="ETH">ETH</option>
                             </select>
                             <input type="number" id="cryptoInput" placeholder="Amount" value="0"
-                                class="w-2/3 bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                class="w-2/3 bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                         </div>
                     </div>
                     <div>
-                        <label for="stockInput" class="block text-xs font-semibold text-slate-500 mb-1">Stocks (ENGRO/OGDC/LUCK)</label>
+                        <label for="stockInput" class="block text-xs font-semibold text-slate-500 mb-1">Stock
+                            Shares</label>
                         <div class="flex gap-2">
-                            <select id="stockType" title="Stock Symbol"
-                                class="w-1/3 bg-slate-100 border border-slate-300 rounded-xl px-2 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <select id="stockType" title="Stocks"
+                                class="w-1/3 bg-slate-100 border border-slate-300 rounded-xl px-2 py-2 text-sm">
                                 <option value="ENGRO">ENGRO</option>
                                 <option value="OGDC">OGDC</option>
                                 <option value="LUCK">LUCK</option>
                             </select>
                             <input type="number" id="stockInput" placeholder="Shares" value="0"
-                                class="w-2/3 bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                class="w-2/3 bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                         </div>
                     </div>
                 </div>
             </div>
 
+            <!-- Liabilities (Zakat Disabled / Auto Calculated) -->
             <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
                 <h2 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
                     <i class="fa-solid fa-file-invoice-dollar text-rose-500"></i> Liabilities & Wasiyyah (Will)
@@ -152,66 +155,66 @@
                     <div>
                         <label for="funeralInput" class="block text-xs font-semibold text-slate-500 mb-1">Funeral
                             (PKR)</label>
-                        <input type="number" id="funeralInput" title="Funeral Costs in PKR"
-                            aria-label="Funeral Costs in PKR" placeholder="e.g. 150000" value="150000"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <input type="number" id="funeralInput" placeholder="e.g. 1500" value="1500"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label for="debtsInput" class="block text-xs font-semibold text-slate-500 mb-1">Debts
                             (PKR)</label>
-                        <input type="number" id="debtsInput" title="Debts in PKR" aria-label="Debts in PKR"
-                            placeholder="e.g. 350000" value="350000"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <input type="number" id="debtsInput" placeholder="e.g. 600" value="600"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label for="zakatInput" class="block text-xs font-semibold text-slate-500 mb-1">Zakat
-                            (PKR)</label>
-                        <input type="number" id="zakatInput" title="Unpaid Zakat in PKR"
-                            aria-label="Unpaid Zakat in PKR" placeholder="e.g. 100000" value="100000"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <label for="zakatDisplay" class="block text-xs font-semibold text-slate-500 mb-1">Zakat (Auto
+                            2.5%)</label>
+                        <input type="text" id="zakatDisplay" title="Auto Calculated Zakat Amount"
+                            aria-label="Auto Calculated Zakat Amount" placeholder="Auto Calculated" readonly
+                            value="Auto Calculated"
+                            class="w-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 rounded-xl px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label for="wasiyyahInput" class="block text-xs font-semibold text-slate-500 mb-1">Wasiyyah
                             (PKR)</label>
-                        <input type="number" id="wasiyyahInput" title="Requested Wasiyyah Amount in PKR"
-                            aria-label="Requested Wasiyyah Amount in PKR" placeholder="e.g. 500000" value="500000"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <input type="number" id="wasiyyahInput" placeholder="e.g. 500" value="500"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     </div>
                 </div>
             </div>
 
+            <!-- Family Members Layout (Including Son) -->
             <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
                 <h2 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
                     <i class="fa-solid fa-users text-indigo-600"></i> Primary Family Members Layout
                 </h2>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                    <div>
+                        <label for="sonCount" class="block text-xs font-semibold text-slate-500 mb-1">Son Count</label>
+                        <input type="number" id="sonCount" title="Son Count" value="1" min="0"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    </div>
                     <div>
                         <label for="wifeCount" class="block text-xs font-semibold text-slate-500 mb-1">Wife
                             Count</label>
-                        <input type="number" id="wifeCount" title="Number of Wives" aria-label="Number of Wives"
-                            placeholder="0-4" value="1" min="0" max="4"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none">
+                        <input type="number" id="wifeCount" title="Wife Count" value="1" min="0" max="4"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label for="husbandCount" class="block text-xs font-semibold text-slate-500 mb-1">Husband
                             Count</label>
-                        <input type="number" id="husbandCount" title="Number of Husbands"
-                            aria-label="Number of Husbands" placeholder="0-1" value="0" min="0" max="1"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none">
+                        <input type="number" id="husbandCount" title="Husband Count" value="0" min="0" max="1"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label for="daughterCount" class="block text-xs font-semibold text-slate-500 mb-1">Daughter
                             Count</label>
-                        <input type="number" id="daughterCount" title="Number of Daughters"
-                            aria-label="Number of Daughters" placeholder="0+" value="2" min="0"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none">
+                        <input type="number" id="daughterCount" title="Daughter Count" value="2" min="0"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label for="motherCount" class="block text-xs font-semibold text-slate-500 mb-1">Mother
                             Count</label>
-                        <input type="number" id="motherCount" title="Number of Mothers" aria-label="Number of Mothers"
-                            placeholder="0-1" value="1" min="0" max="1"
-                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none">
+                        <input type="number" id="motherCount" title="Mother Count" value="1" min="0" max="1"
+                            class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                     </div>
                 </div>
             </div>
@@ -225,6 +228,7 @@
 
         <div class="lg:col-span-5 space-y-6">
 
+            <!-- Summary Card & Asset Itemization -->
             <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4">
                 <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Net Estate Financial Breakdown
                 </h3>
@@ -233,9 +237,20 @@
                         <span class="text-slate-600">Gross Valued Assets:</span>
                         <span id="displayGross" class="font-bold text-slate-900">PKR 0.00</span>
                     </div>
+
+                    <!-- Itemized Valuation Breakdown List -->
+                    <div id="assetBreakdownList"
+                        class="my-2 p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs space-y-1">
+                        <span class="font-bold text-amber-900 block mb-1">Valuation Rate Breakdown:</span>
+                    </div>
+
                     <div class="flex justify-between items-center text-sm text-rose-600">
                         <span>Total Liabilities Deducted:</span>
                         <span id="displayLiabilities" class="font-bold">- PKR 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs text-rose-500 pl-2">
+                        <span>(Includes 2.5% Auto Zakat):</span>
+                        <span id="displayZakatVal" class="font-semibold">PKR 0.00</span>
                     </div>
                     <div class="flex justify-between items-center text-sm text-amber-600">
                         <span>Applied Wasiyyah (Cap 1/3):</span>
@@ -249,19 +264,20 @@
                 </div>
             </div>
 
+            <!-- Chart Card -->
             <div class="glass-card p-6 rounded-2xl shadow-sm space-y-4 text-center">
                 <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Graphical Share Allocation</h3>
                 <div class="w-full max-w-[280px] mx-auto my-4">
-                    <canvas id="sharesChart" aria-label="Inheritance Share Visualization Chart" role="img"></canvas>
+                    <canvas id="sharesChart" aria-label="Inheritance Chart" role="img"></canvas>
                 </div>
             </div>
 
+            <!-- Heir Distribution -->
             <div class="glass-card p-6 rounded-2xl shadow-sm space-y-3">
                 <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">Detailed Heir Share
                     Distribution</h3>
                 <div id="heirsList" class="space-y-2 text-sm">
-                    <p class="text-slate-400 italic text-center py-4">Click "Execute Valuation" to render share
-                        allocations...</p>
+                    <p class="text-slate-400 italic text-center py-4">Click "Execute Valuation" to render shares...</p>
                 </div>
             </div>
 
@@ -288,27 +304,15 @@
             const stockType = document.getElementById('stockType').value;
 
             const assetsPayload = [];
-
-            if (cashValue > 0) {
-                assetsPayload.push({ type: "cash_pkr", amount: cashValue });
-            }
-            if (goldValue > 0) {
-                assetsPayload.push({ type: "gold", amount: goldValue });
-            }
-            if (landValue > 0) {
-                assetsPayload.push({ type: "land", amount: landValue });
-            }
-            if (currencyValue > 0) {
-                assetsPayload.push({ type: "currency", amount: currencyValue, code: currencyType });
-            }
-            if (cryptoValue > 0) {
-                assetsPayload.push({ type: "crypto", amount: cryptoValue, code: cryptoType });
-            }
-            if (stockValue > 0) {
-                assetsPayload.push({ type: "stock", amount: stockValue, code: stockType });
-            }
+            if (cashValue > 0) assetsPayload.push({ type: "cash_pkr", amount: cashValue });
+            if (goldValue > 0) assetsPayload.push({ type: "gold", amount: goldValue });
+            if (landValue > 0) assetsPayload.push({ type: "land", amount: landValue });
+            if (currencyValue > 0) assetsPayload.push({ type: "currency", amount: currencyValue, code: currencyType });
+            if (cryptoValue > 0) assetsPayload.push({ type: "crypto", amount: cryptoValue, code: cryptoType });
+            if (stockValue > 0) assetsPayload.push({ type: "stock", amount: stockValue, code: stockType });
 
             const heirsPayload = {
+                son: parseInt(document.getElementById('sonCount').value) || 0,
                 wife: parseInt(document.getElementById('wifeCount').value) || 0,
                 husband: parseInt(document.getElementById('husbandCount').value) || 0,
                 daughter: parseInt(document.getElementById('daughterCount').value) || 0,
@@ -319,7 +323,6 @@
                 assets: assetsPayload,
                 funeral_costs: parseFloat(document.getElementById('funeralInput').value) || 0,
                 debts: parseFloat(document.getElementById('debtsInput').value) || 0,
-                unpaid_zakat: parseFloat(document.getElementById('zakatInput').value) || 0,
                 wasiyyah_amount: parseFloat(document.getElementById('wasiyyahInput').value) || 0,
                 heirs: heirsPayload,
                 fiqh: document.getElementById('fiqhSelect').value,
@@ -336,11 +339,23 @@
                 const data = await response.json();
 
                 if (data.success) {
+                    // Update Summaries
                     document.getElementById('displayGross').innerText = `PKR ${data.valuation_summary.gross_estate_pkr.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
                     document.getElementById('displayLiabilities').innerText = `- PKR ${data.financial_deductions.total_liabilities.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+                    document.getElementById('displayZakatVal').innerText = `PKR ${data.financial_deductions.unpaid_zakat.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+                    document.getElementById('zakatDisplay').value = `PKR ${data.financial_deductions.unpaid_zakat.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
                     document.getElementById('displayWasiyyah').innerText = `- PKR ${data.wasiyyah_deductions.actual_wasiyyah_applied.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
                     document.getElementById('displayNet').innerText = `PKR ${data.wasiyyah_deductions.final_estate_for_distribution.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
 
+                    // Render Rate Breakdown List
+                    const breakdownContainer = document.getElementById('assetBreakdownList');
+                    breakdownContainer.innerHTML = '<span class="font-bold text-amber-900 block mb-1">Valuation Rate Breakdown:</span>';
+
+                    data.valuation_summary.asset_breakdown.forEach(item => {
+                        breakdownContainer.innerHTML += `<div class="text-slate-700">• ${item.details}</div>`;
+                    });
+
+                    // Render Heirs List & Chart Arrays
                     const heirsContainer = document.getElementById('heirsList');
                     heirsContainer.innerHTML = '';
 
@@ -352,14 +367,14 @@
                         chartValues.push(heirData.pkr_value);
 
                         const itemHTML = `
-                    <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-200">
-                        <div>
-                            <span class="font-bold text-slate-800">${heirName}</span>
-                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md ml-2 font-semibold">${heirData.fraction}</span>
-                        </div>
-                        <span class="font-bold text-emerald-700">PKR ${heirData.pkr_value.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                    </div>
-                `;
+                            <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                <div>
+                                    <span class="font-bold text-slate-800">${heirName}</span>
+                                    <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md ml-2 font-semibold">${heirData.fraction}</span>
+                                </div>
+                                <span class="font-bold text-emerald-700">PKR ${heirData.pkr_value.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            </div>
+                        `;
                         heirsContainer.innerHTML += itemHTML;
                     }
 
@@ -387,7 +402,7 @@
                     labels: labels,
                     datasets: [{
                         data: values,
-                        backgroundColor: ['#059669', '#0284c7', '#d97706', '#7c3aed', '#e11d48'],
+                        backgroundColor: ['#059669', '#0284c7', '#d97706', '#7c3aed', '#e11d48', '#f59e0b'],
                         borderWidth: 2,
                         borderColor: '#ffffff'
                     }]

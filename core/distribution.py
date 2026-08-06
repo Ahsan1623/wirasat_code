@@ -1,43 +1,49 @@
+# core/distribution.py
 from fractions import Fraction
 
 def calculate_hanafi_shares(net_estate, heirs):
-    """
-    Hanafi Law Distribution Engine - Primary Shares & Awl Adjustment
-    """
     shares = {}
+    sons = heirs.get("son", 0)
+    daughters = heirs.get("daughter", 0)
+    has_children = (sons > 0 or daughters > 0)
     
     # 1. Primary Sharers (Ashabul-Furud)
     if heirs.get("wife", 0) > 0:
-        if heirs.get("son", 0) > 0 or heirs.get("daughter", 0) > 0:
-            shares["Wife"] = Fraction(1, 8)
-        else:
-            shares["Wife"] = Fraction(1, 4)
+        shares["Wife"] = Fraction(1, 8) if has_children else Fraction(1, 4)
             
     if heirs.get("husband", 0) > 0:
-        if heirs.get("son", 0) > 0 or heirs.get("daughter", 0) > 0:
-            shares["Husband"] = Fraction(1, 4)
-        else:
-            shares["Husband"] = Fraction(1, 2)
+        shares["Husband"] = Fraction(1, 4) if has_children else Fraction(1, 2)
 
     if heirs.get("mother", 0) > 0:
-        if heirs.get("children_count", 0) > 0 or heirs.get("siblings_count", 0) >= 2:
-            shares["Mother"] = Fraction(1, 6)
-        else:
-            shares["Mother"] = Fraction(1, 3)
+        shares["Mother"] = Fraction(1, 6) if has_children else Fraction(1, 3)
 
-    if heirs.get("daughter", 0) > 0 and heirs.get("son", 0) == 0:
-        if heirs.get("daughter", 0) == 1:
+    # 2. Daughters Logic (If NO Son present)
+    if daughters > 0 and sons == 0:
+        if daughters == 1:
             shares["Daughter"] = Fraction(1, 2)
         else:
             shares["Daughter"] = Fraction(2, 3)
 
-    # 2. Al-Awl (Increase) Doctrine check if total shares > 1
-    total_shares_sum = sum(shares.values(), Fraction(0))
-    if total_shares_sum > 1:
-        for heir in shares:
-            shares[heir] = shares[heir] / total_shares_sum
+    # 3. Residue (Asabat) Allocation if Son(s) present
+    total_sharers_fraction = sum(shares.values(), Fraction(0))
 
-    # 3. Convert fractions to PKR amounts
+    if sons > 0:
+        residue = Fraction(1, 1) - total_sharers_fraction
+        if residue > 0:
+            # Male getting double share of female (2:1 ratio)
+            total_parts = (sons * 2) + daughters
+            part_value = residue / total_parts
+            
+            shares["Son"] = part_value * 2 * sons
+            if daughters > 0:
+                shares["Daughter"] = part_value * daughters
+    else:
+        # Check Al-Awl if sum > 1
+        if total_sharers_fraction > 1:
+            for heir in shares:
+                shares[heir] = shares[heir] / total_sharers_fraction
+
+    # Convert to readable strings and PKR values
     results = {}
     for heir, frac in shares.items():
         results[heir] = {
@@ -48,18 +54,13 @@ def calculate_hanafi_shares(net_estate, heirs):
     return results
 
 def calculate_jafari_shares(net_estate, heirs):
-    """
-    Jafari Law Distribution Engine - Consanguinity Classes Base
-    """
     shares = {}
+    has_children = (heirs.get("son", 0) > 0 or heirs.get("daughter", 0) > 0)
     
     if heirs.get("wife", 0) > 0:
-        shares["Wife"] = Fraction(1, 8) if heirs.get("has_children", False) else Fraction(1, 4)
+        shares["Wife"] = Fraction(1, 8) if has_children else Fraction(1, 4)
     if heirs.get("husband", 0) > 0:
-        shares["Husband"] = Fraction(1, 4) if heirs.get("has_children", False) else Fraction(1, 2)
-
-    if heirs.get("class_one_parents", 0) > 0:
-        shares["Parents (Class I)"] = Fraction(1, 3)
+        shares["Husband"] = Fraction(1, 4) if has_children else Fraction(1, 2)
 
     results = {}
     for heir, frac in shares.items():
@@ -67,19 +68,15 @@ def calculate_jafari_shares(net_estate, heirs):
             "fraction": str(frac),
             "pkr_value": float(frac) * net_estate
         }
-        
     return results
 
 def execute_distribution(net_estate_pkr, heirs_input, fiqh_type="Hanafi", mflo_active=True):
-    """
-    Main execution bridge for Developer A core math logic
-    """
     if fiqh_type.capitalize() == "Hanafi":
         return calculate_hanafi_shares(net_estate_pkr, heirs_input)
     elif fiqh_type.capitalize() == "Jafari":
         return calculate_jafari_shares(net_estate_pkr, heirs_input)
     else:
-        raise ValueError("Invalid Fiqh selection. Choose 'Hanafi' or 'Jafari'.")
+        raise ValueError("Invalid Fiqh selection.")
 
 if __name__ == "__main__":
     estate_sample = 5000000.0

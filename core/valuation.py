@@ -1,10 +1,11 @@
+# core/valuation.py
+
 EXCHANGE_RATES = {
     "USD": 280.50,
     "SAR": 74.80,
     "GBP": 355.20
 }
 
-# Dummy rates for testing
 GOLD_RATE_PER_TOLA = 240000.0
 LAND_RATE_PER_MARLA = 500000.0
 
@@ -21,11 +22,8 @@ STOCK_PRICES = {
 
 def convert_currency(amount, currency_code):
     currency_code = currency_code.upper()
-    if currency_code in EXCHANGE_RATES:
-        rate = EXCHANGE_RATES[currency_code]
-        return amount * rate
-    else:
-        return 0.0
+    rate = EXCHANGE_RATES.get(currency_code, 0.0)
+    return amount * rate
 
 def calculate_land_value(marla_count):
     return marla_count * LAND_RATE_PER_MARLA
@@ -35,19 +33,13 @@ def calculate_gold_value(total_weight):
 
 def calculate_crypto_value(amount, crypto_code):
     crypto_code = crypto_code.upper()
-    if crypto_code in CRYPTO_RATES:
-        rate = CRYPTO_RATES[crypto_code]
-        return amount * rate
-    else:
-        return 0.0
+    rate = CRYPTO_RATES.get(crypto_code, 0.0)
+    return amount * rate
 
 def calculate_stock_value(shares_count, stock_symbol):
     stock_symbol = stock_symbol.upper()
-    if stock_symbol in STOCK_PRICES:
-        price = STOCK_PRICES[stock_symbol]
-        return shares_count * price
-    else:
-        return 0.0
+    price = STOCK_PRICES.get(stock_symbol, 0.0)
+    return shares_count * price
 
 
 if __name__ == "__main__":

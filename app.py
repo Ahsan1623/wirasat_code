@@ -9,7 +9,12 @@ from core.valuation import (
     calculate_land_value,
     calculate_gold_value,
     calculate_crypto_value,
-    calculate_stock_value
+    calculate_stock_value,
+    EXCHANGE_RATES,
+    LAND_RATE_PER_MARLA,
+    GOLD_RATE_PER_TOLA,
+    CRYPTO_RATES,
+    STOCK_PRICES
 )
 from core.distribution import execute_distribution
 
@@ -27,26 +32,49 @@ CORS(app)
 
 def process_total_asset_valuation(assets_list):
     total_pkr = 0.0
+    breakdown = []
+    
     for item in assets_list:
         asset_type = item.get("type", "").lower()
         amount = float(item.get("amount", 0))
         code_or_name = item.get("code", "")
+        
+        if amount <= 0:
+            continue
+            
+        pkr_val = 0.0
+        details = ""
+
         if asset_type == "cash_pkr":
-            total_pkr += amount
+            pkr_val = amount
+            details = f"Direct Cash: PKR {amount:,.2f}"
         elif asset_type == "currency":
-            total_pkr += convert_currency(amount, code_or_name)
+            pkr_val = convert_currency(amount, code_or_name)
+            rate = EXCHANGE_RATES.get(code_or_name.upper(), 0)
+            details = f"{amount} {code_or_name.upper()} @ PKR {rate}/unit = PKR {pkr_val:,.2f}"
         elif asset_type == "land":
-            total_pkr += calculate_land_value(amount)
+            pkr_val = calculate_land_value(amount)
+            details = f"{amount} Marla(s) @ PKR {LAND_RATE_PER_MARLA:,.2f}/Marla = PKR {pkr_val:,.2f}"
         elif asset_type == "gold":
-            total_pkr += calculate_gold_value(amount)
+            pkr_val = calculate_gold_value(amount)
+            details = f"{amount} Tola(s) @ PKR {GOLD_RATE_PER_TOLA:,.2f}/Tola = PKR {pkr_val:,.2f}"
         elif asset_type == "crypto":
-            total_pkr += calculate_crypto_value(amount, code_or_name)
+            pkr_val = calculate_crypto_value(amount, code_or_name)
+            rate = CRYPTO_RATES.get(code_or_name.upper(), 0)
+            details = f"{amount} {code_or_name.upper()} @ PKR {rate:,.2f}/coin = PKR {pkr_val:,.2f}"
         elif asset_type == "stock":
-            total_pkr += calculate_stock_value(amount, code_or_name)
-    return total_pkr
+            pkr_val = calculate_stock_value(amount, code_or_name)
+            rate = STOCK_PRICES.get(code_or_name.upper(), 0)
+            details = f"{amount} share(s) of {code_or_name.upper()} @ PKR {rate}/share = PKR {pkr_val:,.2f}"
 
+        total_pkr += pkr_val
+        breakdown.append({
+            "asset_type": asset_type,
+            "details": details,
+            "pkr_value": pkr_val
+        })
 
-# ==================== DEV B WORK ====================
+    return total_pkr, breakdown
 
 
 @app.route('/')
@@ -87,9 +115,6 @@ def login():
     return jsonify({"success": False, "message": "Invalid email or password"}), 401
 
 
-# ==================== DEV A WORK ====================
-
-
 @app.route('/api/calculate', methods=['POST'])
 def calculate_inheritance():
     data = request.get_json()
@@ -97,15 +122,16 @@ def calculate_inheritance():
         return jsonify({"success": False, "message": "No input payload provided"}), 400
     try:
         assets_input = data.get('assets', [])
-        total_gross_pkr = process_total_asset_valuation(assets_input)
+        total_gross_pkr, asset_breakdown = process_total_asset_valuation(assets_input)
+
         deduction_summary = DeductionsEngine.calculate_net_estate(
             total_assets_pkr=total_gross_pkr,
             funeral_costs=float(data.get('funeral_costs', 0)),
-            debts=float(data.get('debts', 0)),
-            unpaid_zakat=float(data.get('unpaid_zakat', 0))
+            debts=float(data.get('debts', 0))
         )
         if not deduction_summary['success']:
             return jsonify(deduction_summary), 400
+
         wasiyyah_summary = DeductionsEngine.process_wasiyyah(
             net_estate=deduction_summary['net_estate'],
             requested_wasiyyah_amount=float(data.get('wasiyyah_amount', 0))
@@ -114,16 +140,19 @@ def calculate_inheritance():
         heirs_layout = data.get('heirs', {})
         fiqh_choice = data.get('fiqh', 'Hanafi')
         mflo_state = data.get('is_mflo_applied', True)
+
         distribution_result = execute_distribution(
             net_estate_pkr=distributable_net_estate,
             heirs_input=heirs_layout,
             fiqh_type=fiqh_choice,
             mflo_active=mflo_state
         )
+
         return jsonify({
             "success": True,
             "valuation_summary": {
                 "gross_estate_pkr": total_gross_pkr,
+                "asset_breakdown": asset_breakdown
             },
             "financial_deductions": deduction_summary,
             "wasiyyah_deductions": wasiyyah_summary,
@@ -131,82 +160,6 @@ def calculate_inheritance():
         }), 200
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
-
-
-@app.route("/api/convert_currency", methods=["POST"])
-def convert_currency_route():
-    data = request.get_json()
-    currency_code = data.get("currency_code")
-    amount = data.get("amount")
-    result_pkr = convert_currency(amount, currency_code)
-    return jsonify({
-        "currency": currency_code,
-        "input_amount": amount,
-        "pkr_value": result_pkr
-    })
-
-
-@app.route("/api/calculate_gold_value", methods=["POST"])
-def calculate_gold_price():
-    data = request.get_json()
-    total_weight = data.get("total_weight")
-    gold_result = calculate_gold_value(total_weight)
-    return jsonify({
-        "gold_weight_tola": total_weight,
-        "pkr_value": gold_result
-    })
-
-
-@app.route("/api/calculate_land_value", methods=["POST"])
-def calculate_land_price():
-    data = request.get_json()
-    marla_count = data.get("marla_count")
-    land_result = calculate_land_value(marla_count)
-    return jsonify({
-        "marla_input": marla_count,
-        "pkr_result": land_result
-    })
-
-
-@app.route("/api/calculate_crypto_value", methods=["POST"])
-def calculate_crypto_price():
-    data = request.get_json()
-    crypto_code = data.get("crypto_code")
-    amount = data.get("amount")
-    crypto_result = calculate_crypto_value(amount, crypto_code)
-    return jsonify({
-        "crypto_code": crypto_code,
-        "amount": amount,
-        "pkr_result": crypto_result
-    })
-
-
-@app.route("/api/calculate_stock_value", methods=["POST"])
-def calculate_stock_price():
-    data = request.get_json()
-    stock_symbol = data.get("stock_symbol")
-    shares_count = data.get("shares_count")
-    stock_result = calculate_stock_value(shares_count, stock_symbol)
-    return jsonify({
-        "stock_symbol": stock_symbol,
-        "shares_count": shares_count,
-        "pkr_result": stock_result
-    })
-
-
-@app.route("/api/calculate_distribution", methods=["POST"])
-def calculate_distribution_route():
-    data = request.get_json()
-    net_estate = data.get("net_estate_pkr")
-    heirs = data.get("heirs_input")
-    fiqh = data.get("fiqh_type", "Hanafi")
-    mflo = data.get("mflo_active", True)
-    distribution_result = execute_distribution(net_estate, heirs, fiqh, mflo)
-    return jsonify({
-        "net_estate": net_estate,
-        "fiqh_type": fiqh,
-        "shares_distribution": distribution_result
-    })
 
 
 if __name__ == '__main__':
