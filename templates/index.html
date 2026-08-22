@@ -290,6 +290,12 @@
                 <div id="heirsList" class="space-y-2 text-sm">
                     <p class="text-slate-400 italic text-center py-4">Click "Execute Valuation" to render shares...</p>
                 </div>
+
+                <!-- ADDED: Download PDF Certificate Button -->
+                <button id="downloadPdfBtn" onclick="downloadPDFReport()" disabled
+                    class="w-full mt-4 bg-slate-800 hover:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl shadow transition duration-200 flex justify-center items-center gap-2 text-sm">
+                    <i class="fa-solid fa-file-pdf text-red-400"></i> Download Official PDF Certificate
+                </button>
             </div>
 
         </div>
@@ -302,6 +308,7 @@
 
     <script>
         let chartInstance = null;
+        let latestCalculationData = null; // Storing last calculated response for PDF export
 
         function checkAuthState() {
             const userRaw = localStorage.getItem('wirasat_user');
@@ -369,6 +376,9 @@
                 const data = await response.json();
 
                 if (data.success) {
+                    latestCalculationData = data; // Save global state for PDF
+                    document.getElementById('downloadPdfBtn').disabled = false; // Enable PDF Button
+
                     document.getElementById('displayGross').innerText = `PKR ${data.valuation_summary.gross_estate_pkr.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
                     document.getElementById('displayLiabilities').innerText = `- PKR ${data.financial_deductions.total_liabilities.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
                     document.getElementById('displayZakatVal').innerText = `PKR ${data.financial_deductions.unpaid_zakat.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
@@ -413,6 +423,38 @@
             } catch (err) {
                 console.error(err);
                 alert('Server Error connecting to Python Backend API.');
+            }
+        }
+
+        // ADDED: Function to triggers backend ReportLab PDF Generator
+        async function downloadPDFReport() {
+            if (!latestCalculationData) {
+                alert("Please execute calculation first!");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/download-pdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(latestCalculationData)
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = "Shariah_Inheritance_Certificate.pdf";
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                } else {
+                    alert("Failed to generate PDF Certificate from server.");
+                }
+            } catch (error) {
+                console.error("PDF Download Error:", error);
+                alert("Error connecting to PDF API service.");
             }
         }
 
