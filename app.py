@@ -3,11 +3,20 @@ import re
 import random
 import string
 from flask import Flask, request, jsonify, session, render_template
+from utils.scraper import fetch_live_rates
 from flask_bcrypt import Bcrypt
 from flask_cors import CORS
+from flask import send_file
+from utils.pdf_generator import generate_inheritance_pdf
 from flask_mail import Mail, Message
 from database.models import db, User, InheritancePlan, Heir, AssetDetail
 from core.deductions import DeductionsEngine
+import io
+from flask import Flask, request, send_file, jsonify
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib import colors
 from core.valuation import (
     convert_currency,
     calculate_land_value,
@@ -97,6 +106,10 @@ def process_total_asset_valuation(assets_list):
 
 
 # --- HTML PAGE ROUTES ---
+@app.route('/api/live-rates', methods=['GET'])
+def get_rates():
+    live_rates = fetch_live_rates()
+    return jsonify({"success": True, "rates": live_rates})
 @app.route('/')
 def home():
     return render_template('index.html')
@@ -198,6 +211,108 @@ def forgot_password():
             "message": f"Reset code generated! (Dev Code: {reset_code})",
             "dev_code": reset_code
         }), 200
+@app.route('/api/download-pdf', methods=['POST'])
+def download_pdf():
+    try:
+        data = request.get_json()
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+
+        # Memory buffer create kar rahe hain (PDF store karne ke liye)
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=36, leftMargin=36, topMargin=36, bottomMargin=36)
+        elements = []
+
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            'TitleStyle',
+            parent=styles['Heading1'],
+            fontName='Helvetica-Bold',
+            fontSize=18,
+            textColor=colors.HexColor("#065f46"),
+            alignment=1, # Center align
+            spaceAfter=12
+        )
+        heading_style = ParagraphStyle(
+            'HeadingStyle',
+            parent=styles['Heading2'],
+            fontName='Helvetica-Bold',
+            fontSize=12,
+            textColor=colors.HexColor("#0f172a"),
+            spaceBefore=10,
+            spaceAfter=6
+        )
+
+        # 1. Certificate Title
+        elements.append(Paragraph("WIRASAT - ISLAMIC INHERITANCE CERTIFICATE", title_style))
+        elements.append(Spacer(1, 10))
+
+        # 2. Financial Summary Table
+        elements.append(Paragraph("Estate Financial Summary", heading_style))
+        
+        gross = data.get('valuation_summary', {}).get('gross_estate_pkr', 0)
+        liabilities = data.get('financial_deductions', {}).get('total_liabilities', 0)
+        zakat = data.get('financial_deductions', {}).get('unpaid_zakat', 0)
+        wasiyyah = data.get('wasiyyah_deductions', {}).get('actual_wasiyyah_applied', 0)
+        net_estate = data.get('wasiyyah_deductions', {}).get('final_estate_for_distribution', 0)
+
+        summary_data = [
+            ["Description", "Amount (PKR)"],
+            ["Gross Estate Value", f"PKR {gross:,.2f}"],
+            ["Total Deducted Liabilities (incl. Zakat)", f"- PKR {liabilities:,.2f}"],
+            ["Unpaid Zakat (2.5%)", f"PKR {zakat:,.2f}"],
+            ["Applied Wasiyyah (Cap 1/3)", f"- PKR {wasiyyah:,.2f}"],
+            ["Net Distributable Estate", f"PKR {net_estate:,.2f}"]
+        ]
+
+        t_summary = Table(summary_data, colWidths=[300, 200])
+        t_summary.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#047857")),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 6),
+            ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor("#d1fae5")),
+            ('TEXTCOLOR', (0, -1), (-1, -1), colors.HexColor("#065f46")),
+            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+        ]))
+        elements.append(t_summary)
+        elements.append(Spacer(1, 15))
+
+        # 3. Heir Distribution Table
+        elements.append(Paragraph("Legal Heir Share Distribution", heading_style))
+
+        heirs_data = [["Heir Category", "Sharer Fraction", "Value (PKR)"]]
+        shares = data.get('final_shares_distribution', {})
+
+        for heir, details in shares.items():
+            fraction = details.get('fraction', 'N/A')
+            pkr = details.get('pkr_value', 0)
+            heirs_data.append([heir, fraction, f"PKR {pkr:,.2f}"])
+
+        t_heirs = Table(heirs_data, colWidths=[200, 150, 150])
+        t_heirs.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1e293b")),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+            ('PADDING', (0, 0), (-1, -1), 6),
+        ]))
+        elements.append(t_heirs)
+
+        # PDF Build
+        doc.build(elements)
+        buffer.seek(0)
+
+        return send_file(
+            buffer,
+            mimetype='application/pdf',
+            as_attachment=True,
+            download_name='Shariah_Inheritance_Certificate.pdf'
+        )
+
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
 
 
 # --- CALCULATION ENGINE API ---
